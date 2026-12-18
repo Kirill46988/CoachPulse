@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CoachPulse AI — Mini App</title>
+  <title>CoachPulse AI — Тренировки</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -28,13 +28,8 @@
       min-height: 100vh;
       padding: 16px 16px 96px;
     }
-
     .app { max-width: 480px; margin: 0 auto; }
-
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 16px;
-    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-dot {
       width: 36px; height: 36px; border-radius: 12px;
@@ -43,80 +38,33 @@
     }
     .brand-title { font-weight: 700; font-size: 16px; line-height: 1.1; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-
-    .lang-switch {
-      display: flex; gap: 4px; background: var(--surface);
-      padding: 4px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .lang-btn {
-      border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px;
-      padding: 6px 9px; border-radius: 9px; cursor: pointer;
-    }
+    .lang-switch { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .lang-btn { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 9px; border-radius: 9px; cursor: pointer; }
     .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; margin-bottom: 14px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .pill {
-      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px;
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    }
+    .pill { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(16,185,129,0.35); }
-
     h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.02em; }
     h2 { margin: 0 0 10px; font-size: 18px; }
     p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; font-size: 14px; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .option {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: left; color: var(--text); cursor: pointer; transition: 0.15s ease;
-    }
+    .option { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; }
     .option.selected { border-color: var(--accent); background: var(--accent-soft); }
     .option strong { display: block; font-size: 14px; margin-bottom: 4px; }
     .option span { font-size: 12px; color: var(--muted); }
-
-    .btn {
-      width: 100%; border: 0; border-radius: 14px; padding: 13px 14px; font-size: 14px;
-      font-weight: 700; cursor: pointer; transition: 0.15s ease;
-    }
+    .btn { width: 100%; border: 0; border-radius: 14px; padding: 13px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--accent); color: #04120D; }
-    .btn-primary:active { background: var(--accent-dark); transform: scale(0.99); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-
     .progress-wrap { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
     .progress-bar { height: 100%; background: var(--accent); transition: width 0.25s ease; }
-
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .tab {
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 11px; border-radius: 13px; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .tab.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(16,185,129,0.4); }
-
-    .task-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .task-item.done { border-color: rgba(16,185,129,0.45); opacity: 0.85; }
-    .check-btn {
-      border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
-      background: var(--accent-soft); color: var(--accent);
-    }
-
-    .paywall {
-      background: linear-gradient(160deg, rgba(16,185,129,0.16), var(--surface));
-      border: 1px solid rgba(16,185,129,0.35);
-    }
+    .ex-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 10px; }
+    .ex-item.done { border-color: rgba(16,185,129,0.45); opacity: 0.85; }
+    .check-btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; background: var(--accent-soft); color: var(--accent); }
+    .paywall { background: linear-gradient(160deg, rgba(16,185,129,0.16), var(--surface)); border: 1px solid rgba(16,185,129,0.35); }
     .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .toast {
-      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-      background: #0F172A; color: var(--text); border: 1px solid rgba(16,185,129,0.5);
-      padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99; display: none;
-    }
+    .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0F172A; color: var(--text); border: 1px solid rgba(16,185,129,0.5); padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99; display: none; }
     .hidden { display: none; }
   </style>
 </head>
@@ -127,7 +75,7 @@
         <div class="brand-dot">CP</div>
         <div>
           <div class="brand-title">CoachPulse AI</div>
-          <div class="brand-sub" id="sub-status">Day 1 Free</div>
+          <div class="brand-sub" id="sub-status">Workout Coach</div>
         </div>
       </div>
       <div class="lang-switch">
@@ -137,58 +85,59 @@
       </div>
     </div>
 
-    <!-- STEP 0: LANGUAGE GATE -->
+    <!-- STEP 0: LANGUAGE -->
     <section id="screen-lang" class="card">
       <div class="pill-row">
-        <span class="pill accent">AI Coach</span>
+        <span class="pill accent">AI Workout</span>
         <span class="pill">Telegram Stars</span>
       </div>
       <h1 id="t-lang-title">Выберите язык</h1>
-      <p id="t-lang-sub">Сначала пройдём быструю диагностику цели и уровня, чтобы не открывать пустой экран.</p>
+      <p id="t-lang-sub">Короткая диагностика цели, инвентаря и уровня перед первой тренировкой.</p>
       <div class="grid-2" style="margin-bottom:14px;">
-        <button class="option selected" data-pick-lang="ru" onclick="pickLang('ru')"><strong>Русский</strong><span>RU интерфейс</span></button>
-        <button class="option" data-pick-lang="uk" onclick="pickLang('uk')"><strong>Українська</strong><span>UK інтерфейс</span></button>
-        <button class="option" data-pick-lang="en" onclick="pickLang('en')"><strong>English</strong><span>EN interface</span></button>
-        <button class="option" data-pick-lang="auto" onclick="pickLang('auto')"><strong>Auto</strong><span>Telegram locale</span></button>
+        <button class="option selected" data-pick-lang="ru" onclick="pickLang('ru')"><strong>Русский</strong><span>RU</span></button>
+        <button class="option" data-pick-lang="uk" onclick="pickLang('uk')"><strong>Українська</strong><span>UK</span></button>
+        <button class="option" data-pick-lang="en" onclick="pickLang('en')"><strong>English</strong><span>EN</span></button>
+        <button class="option" data-pick-lang="auto" onclick="pickLang('auto')"><strong>Auto</strong><span>Locale</span></button>
       </div>
       <button class="btn btn-primary" id="btn-to-quiz" onclick="goStep(1)">Продолжить</button>
     </section>
 
-    <!-- STEP 1..2: DIAGNOSTIC ONBOARDING -->
+    <!-- STEP 1..2: WORKOUT DIAGNOSTIC -->
     <section id="screen-quiz" class="card hidden">
       <div class="progress-wrap"><div class="progress-bar" id="quiz-progress" style="width:50%;"></div></div>
-      <h2 id="quiz-title">Шаг 1/2: Главная цель</h2>
-      <p id="quiz-desc">Подберём фокус на сегодня.</p>
+      <h2 id="quiz-title">Шаг 1/2: Цель тренировок</h2>
+      <p id="quiz-desc">Соберём сплит под задачу.</p>
       <div id="quiz-options" class="grid-2" style="margin-bottom:14px;"></div>
       <div class="grid-2">
-        <button class="btn btn-ghost" id="quiz-back" onclick="goStep(state.step - 1)">Назад</button>
-        <button class="btn btn-primary" id="quiz-next" onclick="goStep(state.step + 1)">Далее</button>
+        <button class="btn btn-ghost" onclick="goStep(state.step - 1)">Назад</button>
+        <button class="btn btn-primary" onclick="goStep(state.step + 1)">Далее</button>
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD -->
+    <!-- MAIN WORKOUT DASHBOARD -->
     <section id="screen-main" class="hidden">
       <div class="card">
         <div class="pill-row">
           <span class="pill accent" id="badge-streak">🔥 1 дн.</span>
-          <span class="pill" id="badge-level">Уровень: A2</span>
-          <span class="pill" id="badge-goal">Цель: Рекомпозиция</span>
+          <span class="pill" id="badge-goal">Масса</span>
+          <span class="pill" id="badge-place">Зал</span>
         </div>
-        <h2 id="plan-heading">Ваш план готов</h2>
-        <p id="plan-summary">Первый день бесплатный: отметьте задачи и проверьте слова дня.</p>
+        <h2 id="workout-heading">Тренировка дня</h2>
+        <p id="workout-sub">Отмечайте подходы и запускайте таймер отдыха между сетами.</p>
+        <div class="timer-box">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">Отдых между подходами</div>
+            <div id="timer-val" style="font-size:20px;font-weight:800;">01:30</div>
+          </div>
+          <button class="check-btn" onclick="toggleTimer()" id="timer-btn">Старт</button>
+        </div>
       </div>
 
-      <div class="tabs">
-        <button class="tab active" id="tab-habits" onclick="switchTab('habits')">Привычки и зал</button>
-        <button class="tab" id="tab-english" onclick="switchTab('english')">Английский (5 слов)</button>
-      </div>
-
-      <div id="panel-habits" class="card"></div>
-      <div id="panel-english" class="card hidden"></div>
+      <div id="exercises-list" class="card"></div>
 
       <div class="card paywall">
-        <h2 id="pay-title">Тарифы и бустеры (Stars)</h2>
-        <p id="pay-desc">1 день бесплатно для теста. Дальше — подписка или заморозка стрика.</p>
+        <h2 id="pay-title">Тарифы и заморозка (Stars)</h2>
+        <p id="pay-desc">1 день бесплатно для теста. Дальше — доступ к программам или защита стрика.</p>
         <div class="price-grid">
           <button class="btn btn-ghost" onclick="requestInvoice('freeze_25')">❄️ Стрик · 25 ⭐</button>
           <button class="btn btn-ghost" onclick="requestInvoice('week_50')">⚡ 1 нед · 50 ⭐</button>
@@ -208,98 +157,55 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     const COPY = {
-      ru: {
-        langTitle: "Выберите язык",
-        langSub: "Сначала пройдём быструю диагностику цели и уровня, чтобы не открывать пустой экран.",
-        toQuiz: "Продолжить",
-        q1Title: "Шаг 1/2: Главная цель",
-        q1Desc: "Подберём фокус на сегодня.",
-        q2Title: "Шаг 2/2: Быстрая проверка уровня",
-        q2Desc: "Насколько уверенно держите режим и английский?",
-        tabHabits: "Привычки и зал",
-        tabEnglish: "Английский (5 слов)",
-        payTitle: "Тарифы и бустеры (Stars)",
-        payDesc: "1 день бесплатно для теста. Дальше — подписка или заморозка стрика.",
-        doneBtn: "Готово",
-        sentToast: "Счёт отправлен в чат бота — оплатите в Stars."
-      },
-      uk: {
-        langTitle: "Оберіть мову",
-        langSub: "Спочатку пройдемо швидку діагностику мети та рівня, щоб не відкривати порожній екран.",
-        toQuiz: "Продовжити",
-        q1Title: "Крок 1/2: Головна мета",
-        q1Desc: "Підберемо фокус на сьогодні.",
-        q2Title: "Крок 2/2: Швидка перевірка рівня",
-        q2Desc: "Наскільки стабільно тримаєте режим та англійську?",
-        tabHabits: "Звички й зал",
-        tabEnglish: "Англійська (5 слів)",
-        payTitle: "Тарифи й бустери (Stars)",
-        payDesc: "1 день безкоштовно для тесту. Далі — підписка або заморозка стріку.",
-        doneBtn: "Готово",
-        sentToast: "Рахунок надіслано в чат бота — оплатіть у Stars."
-      },
-      en: {
-        langTitle: "Choose your language",
-        langSub: "Quick goal and level check first so you do not land on an empty screen.",
-        toQuiz: "Continue",
-        q1Title: "Step 1/2: Primary goal",
-        q1Desc: "We will tune today's focus.",
-        q2Title: "Step 2/2: Quick readiness check",
-        q2Desc: "How consistent are your habits and English right now?",
-        tabHabits: "Habits & Gym",
-        tabEnglish: "English (5 words)",
-        payTitle: "Plans & Boosters (Stars)",
-        payDesc: "Day 1 free. Then subscription or streak freeze.",
-        doneBtn: "Done",
-        sentToast: "Invoice sent in bot chat — complete with Stars."
-      }
+      ru: { langTitle: "Выберите язык", langSub: "Короткая диагностика цели, инвентаря и уровня перед первой тренировкой.", toQuiz: "Продолжить", q1Title: "Шаг 1/2: Цель тренировок", q1Desc: "Соберём сплит под задачу.", q2Title: "Шаг 2/2: Где тренируетесь", q2Desc: "Подберём упражнения под площадку.", doneBtn: "Сделано", sentToast: "Счёт отправлен в бот — оплатите в Stars." },
+      uk: { langTitle: "Оберіть мову", langSub: "Коротка діагностика мети, інвентарю та рівня перед першим тренуванням.", toQuiz: "Продовжити", q1Title: "Крок 1/2: Мета тренувань", q1Desc: "Зберемо спліт під задачу.", q2Title: "Крок 2/2: Де тренуєтеся", q2Desc: "Підберемо вправи під формат.", doneBtn: "Готово", sentToast: "Рахунок надіслано в бот — оплатіть у Stars." },
+      en: { langTitle: "Choose language", langSub: "Quick goal and setup check before your first workout.", toQuiz: "Continue", q1Title: "Step 1/2: Training goal", q1Desc: "We will tune your split.", q2Title: "Step 2/2: Training setup", q2Desc: "Match exercises to your space.", doneBtn: "Done", sentToast: "Invoice sent in bot — pay with Stars." }
     };
 
     const GOALS = [
-      { id: "gain", title: "Набор веса", sub: "Профицит + база" },
-      { id: "loss", title: "Похудение", sub: "Дефицит + шаги" },
-      { id: "recomp", title: "Рекомпозиция", sub: "Форма + энергия" },
-      { id: "focus", title: "Сон и фокус", sub: "Ритм + дисциплина" }
+      { id: "gain", title: "Набор массы", sub: "База + прогрессия" },
+      { id: "cut", title: "Рельеф / сушка", sub: "Объём + темп" },
+      { id: "strength", title: "Сила", sub: "Тяжёлые подходы" },
+      { id: "mobility", title: "Спина и тонус", sub: "Без перегруза" }
     ];
 
-    const LEVELS = [
-      { id: "A1", title: "A1 · Старт", sub: "Базовые слова и ритм" },
-      { id: "A2", title: "A2 · Уверенный", sub: "Понимаю простые фразы" },
-      { id: "B1", title: "B1 · Практика", sub: "Читаю и общаюсь" },
-      { id: "B2", title: "B2+ · Профи", sub: "Нужен темп и нюансы" }
+    const PLACES = [
+      { id: "gym", title: "Тренажёрный зал", sub: "Штанги, гантели, блоки" },
+      { id: "home", title: "Дома", sub: "Собственный вес / резинки" }
     ];
 
-    const HABITS = [
-      "Разминка 10 мин + вода утром",
-      "Тренировка / прогулка 8 000 шагов",
-      "Правило 5 минут без прокрастинации",
-      "Подготовка еды и сон 7.5+ часов"
-    ];
-
-    const WORDS = [
-      ["habit", "привычка / звичка"],
-      ["focus", "фокус / концентрація"],
-      ["trade-off", "компромис"],
-      ["consistency", "последовательность"],
-      ["burnout", "выгорание / вигорання"]
-    ];
+    const SPLITS = {
+      gym: [
+        ["Жим лёжа или в тренажёре", "4×8–10 · отдых 2 мин"],
+        ["Тяга верхнего блока / штанги", "4×8–12 · отдых 90 сек"],
+        ["Жим гантелей сидя", "3×10–12 · отдых 90 сек"],
+        ["Румынская тяга / сгибания ног", "3×10–12 · отдых 90 сек"]
+      ],
+      home: [
+        ["Отжимания с паузой внизу", "4×max · отдых 90 сек"],
+        ["Приседания / болгарские выпады", "4×12/нога · отдых 90 сек"],
+        ["Планка с касанием плеч", "3×40 сек · отдых 60 сек"],
+        ["Ягодичный мостик на одной ноге", "3×15/нога · отдых 60 сек"]
+      ]
+    };
 
     const state = {
-      lang: localStorage.getItem("cp_lang") || "ru",
+      lang: localStorage.getItem("cp_w_lang") || "ru",
       step: 0,
-      goal: localStorage.getItem("cp_goal") || "recomp",
-      level: localStorage.getItem("cp_level") || "A2",
-      streak: Number(localStorage.getItem("cp_streak") || 1),
-      tab: "habits",
-      done: JSON.parse(localStorage.getItem("cp_done") || "{}")
+      goal: localStorage.getItem("cp_w_goal") || "gain",
+      place: localStorage.getItem("cp_w_place") || "gym",
+      streak: Number(localStorage.getItem("cp_w_streak") || 1),
+      done: {}
     };
+
+    let restSec = 90, timerId = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
     function pickLang(lang) {
@@ -308,10 +214,8 @@
         lang = ["ru", "uk", "en"].includes(code) ? code : "ru";
       }
       state.lang = lang;
-      localStorage.setItem("cp_lang", lang);
-      document.querySelectorAll("[data-pick-lang]").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.pickLang === lang);
-      });
+      localStorage.setItem("cp_w_lang", lang);
+      document.querySelectorAll("[data-pick-lang]").forEach(b => b.classList.toggle("selected", b.dataset.pickLang === lang));
       applyCopy();
     }
 
@@ -325,10 +229,6 @@
       document.getElementById("t-lang-title").textContent = t.langTitle;
       document.getElementById("t-lang-sub").textContent = t.langSub;
       document.getElementById("btn-to-quiz").textContent = t.toQuiz;
-      document.getElementById("tab-habits").textContent = t.tabHabits;
-      document.getElementById("tab-english").textContent = t.tabEnglish;
-      document.getElementById("pay-title").textContent = t.payTitle;
-      document.getElementById("pay-desc").textContent = t.payDesc;
     }
 
     function goStep(step) {
@@ -336,101 +236,80 @@
       document.getElementById("screen-lang").classList.toggle("hidden", step !== 0);
       document.getElementById("screen-quiz").classList.toggle("hidden", step !== 1 && step !== 2);
       document.getElementById("screen-main").classList.toggle("hidden", step < 3);
-
       if (step === 1 || step === 2) renderQuiz();
       if (step >= 3) renderMain();
     }
 
     function renderQuiz() {
       const t = COPY[state.lang] || COPY.ru;
-      const isStep1 = state.step === 1;
-      document.getElementById("quiz-progress").style.width = isStep1 ? "50%" : "100%";
-      document.getElementById("quiz-title").textContent = isStep1 ? t.q1Title : t.q2Title;
-      document.getElementById("quiz-desc").textContent = isStep1 ? t.q1Desc : t.q2Desc;
-
-      const list = isStep1 ? GOALS : LEVELS;
-      const current = isStep1 ? state.goal : state.level;
-      const wrap = document.getElementById("quiz-options");
-      wrap.innerHTML = list.map(item => `
-        <button class="option ${item.id === current ? "selected" : ""}" onclick="selectQuiz('${item.id}')">
-          <strong>${item.title}</strong>
-          <span>${item.sub}</span>
+      const s1 = state.step === 1;
+      document.getElementById("quiz-progress").style.width = s1 ? "50%" : "100%";
+      document.getElementById("quiz-title").textContent = s1 ? t.q1Title : t.q2Title;
+      document.getElementById("quiz-desc").textContent = s1 ? t.q1Desc : t.q2Desc;
+      const list = s1 ? GOALS : PLACES;
+      const cur = s1 ? state.goal : state.place;
+      document.getElementById("quiz-options").innerHTML = list.map(i => `
+        <button class="option ${i.id === cur ? "selected" : ""}" onclick="selectQuiz('${i.id}')">
+          <strong>${i.title}</strong><span>${i.sub}</span>
         </button>
       `).join("");
     }
 
     function selectQuiz(id) {
-      if (state.step === 1) {
-        state.goal = id;
-        localStorage.setItem("cp_goal", id);
-      } else {
-        state.level = id;
-        localStorage.setItem("cp_level", id);
-      }
+      if (state.step === 1) { state.goal = id; localStorage.setItem("cp_w_goal", id); }
+      else { state.place = id; localStorage.setItem("cp_w_place", id); }
       renderQuiz();
     }
 
-    function switchTab(tab) {
-      state.tab = tab;
-      document.getElementById("tab-habits").classList.toggle("active", tab === "habits");
-      document.getElementById("tab-english").classList.toggle("active", tab === "english");
-      document.getElementById("panel-habits").classList.toggle("hidden", tab !== "habits");
-      document.getElementById("panel-english").classList.toggle("hidden", tab !== "english");
-    }
-
-    function toggleTask(key) {
-      state.done[key] = !state.done[key];
-      localStorage.setItem("cp_done", JSON.stringify(state.done));
-      if (state.done[key]) {
-        state.streak += 1;
-        localStorage.setItem("cp_streak", String(state.streak));
-      }
+    function toggleEx(i) {
+      state.done[i] = !state.done[i];
+      if (state.done[i]) { state.streak += 1; localStorage.setItem("cp_w_streak", String(state.streak)); }
       renderMain();
     }
 
     function renderMain() {
       const t = COPY[state.lang] || COPY.ru;
-      const goalObj = GOALS.find(g => g.id === state.goal) || GOALS[2];
+      const g = GOALS.find(x => x.id === state.goal) || GOALS[0];
+      const p = PLACES.find(x => x.id === state.place) || PLACES[0];
       document.getElementById("badge-streak").textContent = `🔥 ${state.streak} дн.`;
-      document.getElementById("badge-level").textContent = `Уровень: ${state.level}`;
-      document.getElementById("badge-goal").textContent = `Цель: ${goalObj.title}`;
+      document.getElementById("badge-goal").textContent = g.title;
+      document.getElementById("badge-place").textContent = p.title;
+      const list = SPLITS[state.place] || SPLITS.gym;
+      document.getElementById("exercises-list").innerHTML = list.map(([name, meta], i) => `
+        <div class="ex-item ${state.done[i] ? "done" : ""}">
+          <div><b>${name}</b><div style="font-size:12px;color:var(--muted)">${meta}</div></div>
+          <button class="check-btn" onclick="toggleEx(${i})">${state.done[i] ? "✓" : t.doneBtn}</button>
+        </div>
+      `).join("");
+    }
 
-      document.getElementById("panel-habits").innerHTML = HABITS.map((label, i) => {
-        const key = "h_" + i;
-        const done = !!state.done[key];
-        return `
-          <div class="task-item ${done ? "done" : ""}">
-            <div>${label}</div>
-            <button class="check-btn" onclick="toggleTask('${key}')">${done ? "✓" : t.doneBtn}</button>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("panel-english").innerHTML = WORDS.map(([w, tr], i) => {
-        const key = "w_" + i;
-        const done = !!state.done[key];
-        return `
-          <div class="task-item ${done ? "done" : ""}">
-            <div><b>${w}</b> — <span style="color:var(--muted)">${tr}</span></div>
-            <button class="check-btn" onclick="toggleTask('${key}')">${done ? "✓" : t.doneBtn}</button>
-          </div>
-        `;
-      }).join("");
+    function toggleTimer() {
+      const btn = document.getElementById("timer-btn");
+      if (timerId) {
+        clearInterval(timerId); timerId = null; restSec = 90;
+        document.getElementById("timer-val").textContent = "01:30";
+        btn.textContent = "Старт";
+        return;
+      }
+      btn.textContent = "Сброс";
+      timerId = setInterval(() => {
+        restSec -= 1;
+        if (restSec <= 0) { clearInterval(timerId); timerId = null; restSec = 90; btn.textContent = "Старт"; showToast("Отдых окончен — следующий подход!"); }
+        const m = String(Math.floor(restSec / 60)).padStart(2, "0");
+        const s = String(restSec % 60).padStart(2, "0");
+        document.getElementById("timer-val").textContent = `${m}:${s}`;
+      }, 1000);
     }
 
     function requestInvoice(planId) {
       const t = COPY[state.lang] || COPY.ru;
-      if (!tg?.sendData) {
-        showToast("Откройте Mini App внутри Telegram для оплаты в Stars.");
-        return;
-      }
+      if (!tg?.sendData) { showToast("Откройте Mini App внутри Telegram."); return; }
       tg.sendData(JSON.stringify({ plan_id: planId }));
       showToast(t.sentToast);
       tg.close();
     }
 
     applyCopy();
-    document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
   </script>
 </body>
 </html>
