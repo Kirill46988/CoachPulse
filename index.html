@@ -14,32 +14,36 @@
       --muted: #8c9bb3;
       --accent: #3b82f6;
       --accent-2: #ff6b4a;
-      --ok: #2dd4bf;
+      --star: #fbbf24;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 84px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 88px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .badge { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+    .badge.star { border-color: rgba(251, 191, 36, 0.45); color: var(--star); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
     .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     button { cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 600; color: var(--text); background: var(--card-2); }
     button.active { background: var(--accent); color: #fff; }
     button.coral { background: var(--accent-2); color: #fff; }
+    button.star-btn { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #111827; }
     input { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
     .bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
     .task { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card-2); margin-bottom: 8px; }
+    .tariff-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card-2); margin-bottom: 10px; border: 1px solid var(--border); }
     .nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: rgba(11, 15, 23, 0.94); border-top: 1px solid var(--border); }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none; }
+    .notice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); font-size: 13px; color: #fde68a; }
   </style>
 </head>
 <body>
   <div class="top">
     <div class="badge" id="streakBadge">🔥 0 дн. · 0/4</div>
     <div class="badge" id="freezeBadge">❄️ Заморозок: 1</div>
-    <div class="badge" id="planBadge">FREE</div>
+    <div class="badge star" id="planBadge">FREE · ⭐</div>
   </div>
 
   <!-- Онбординг -->
@@ -89,9 +93,26 @@
   </section>
 
   <section id="tab-tariff" class="card hidden">
-    <h3>Тариф PRO</h3>
-    <p class="muted">Оплата через Telegram Stars (XTR) подключается на сервере бота; здесь — локальная проверка статуса.</p>
-    <button class="coral" id="buyProBtn">Активировать PRO (демо)</button>
+    <h3>Оплата звёздами Telegram (XTR)</h3>
+    <p class="muted">Выбери тариф. При нажатии бот получает запрос на счёт в звёздах — если передан <code>invoice_url</code>, откроется нативное окно оплаты Telegram.</p>
+
+    <div class="tariff-row">
+      <div>
+        <strong>PRO на 30 дней</strong>
+        <div class="muted">+2 заморозки, все режимы, автосинхронизация</div>
+      </div>
+      <button class="star-btn" onclick="startStarsPay('pro_30', 100)">⭐ 100</button>
+    </div>
+
+    <div class="tariff-row">
+      <div>
+        <strong>Пак заморозок (+3)</strong>
+        <div class="muted">Спасение стрика при пропусках</div>
+      </div>
+      <button class="star-btn" onclick="startStarsPay('freeze_3', 50)">⭐ 50</button>
+    </div>
+
+    <div class="notice" id="payStatus">Статус: оплата звёздами ещё не запускалась.</div>
   </section>
 
   <nav class="nav">
@@ -168,7 +189,7 @@
       const count = state.tasksDone.filter(Boolean).length;
       document.getElementById('streakBadge').textContent = `🔥 ${state.streak} дн. · ${count}/4`;
       document.getElementById('freezeBadge').textContent = `❄️ Заморозок: ${state.freezeLeft}`;
-      document.getElementById('planBadge').textContent = state.isPro ? 'PRO' : 'FREE';
+      document.getElementById('planBadge').textContent = state.isPro ? 'PRO · ⭐' : 'FREE · ⭐';
       document.getElementById('profileSummary').textContent = `${state.goal} · ${state.location} · ${state.level} (${state.rhythm})`;
       document.getElementById('progressBar').style.width = `${(count / 4) * 100}%`;
       document.getElementById('progressText').textContent = `Выполнено ${count} из 4 заданий для зачёта дня`;
@@ -187,7 +208,6 @@
       document.getElementById('programPreview').textContent = `План для «${state.goal}», локация «${state.location}», уровень «${state.level}», ритм «${state.rhythm}».`;
       document.getElementById('statsText').textContent = `Стрик: ${state.streak} дн. | Последний зачёт: ${state.lastStreakDate || 'ещё не было'} | Заморозок: ${state.freezeLeft}`;
       renderOnboarding();
-      localStorage.setItem('coach_state', JSON.stringify(state));
     }
 
     window.toggleTask = (i) => {
@@ -201,6 +221,37 @@
       save();
     };
 
+    window.startStarsPay = (sku, stars) => {
+      const statusEl = document.getElementById('payStatus');
+      const payload = JSON.stringify({ action: 'buy_stars', sku, stars, currency: 'XTR' });
+
+      // Если бот открыл Mini App с ?invoice_url=... — запускаем нативное окно оплаты звёздами
+      const params = new URLSearchParams(window.location.search);
+      const invoiceUrl = params.get('invoice_url');
+      if (invoiceUrl && tg?.openInvoice) {
+        statusEl.textContent = `Открываю счёт на ⭐ ${stars}...`;
+        tg.openInvoice(invoiceUrl, (status) => {
+          if (status === 'paid') {
+            if (sku === 'pro_30') { state.isPro = true; state.freezeLeft += 2; }
+            if (sku === 'freeze_3') { state.freezeLeft += 3; }
+            save();
+            statusEl.textContent = `Оплата прошла! Тариф ${sku} активирован.`;
+          } else {
+            statusEl.textContent = `Оплата не завершена (${status}).`;
+          }
+        });
+        return;
+      }
+
+      // Иначе отправляем запрос в бота (он должен ответить счётом sendInvoice с currency="XTR")
+      if (tg?.sendData) {
+        tg.sendData(payload);
+        statusEl.textContent = `Запрос на ⭐ ${stars} отправлен боту. Проверь чат с ботом — там должен прийти счёт.`;
+      } else {
+        statusEl.textContent = `Открой приложение внутри Telegram, чтобы бот выставил счёт на ⭐ ${stars}.`;
+      }
+    };
+
     document.querySelectorAll('#quickModes button').forEach(btn => {
       btn.onclick = () => {
         if (btn.dataset.goal) state.goal = btn.dataset.goal;
@@ -212,14 +263,13 @@
     document.getElementById('freezeBtn').onclick = () => {
       if (state.freezeLeft > 0) { state.freezeLeft -= 1; state.lastStreakDate = todayKey(); save(); }
     };
-    document.getElementById('buyProBtn').onclick = () => { state.isPro = true; state.freezeLeft += 2; save(); };
     document.getElementById('resetBtn').onclick = () => {
       if (confirm('Сбросить профиль и пройти настройку заново?')) {
         state.doneOnboarding = false; stepIdx = 0; save();
       }
     };
     document.getElementById('syncBotBtn').onclick = () => {
-      tg?.sendData(JSON.stringify({ goal: state.goal, location: state.location, streak: state.streak, isPro: state.isPro }));
+      tg?.sendData(JSON.stringify({ action: 'sync', goal: state.goal, location: state.location, streak: state.streak, isPro: state.isPro }));
     };
 
     document.querySelectorAll('.nav button').forEach(btn => {
