@@ -1,315 +1,238 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CoachPulse AI — Тренировки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Coach Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0B0F19;
-      --surface: #121827;
-      --surface-2: #182136;
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192232;
+      --text: #f3f6fb;
+      --muted: #8c9bb3;
+      --accent: #3b82f6;
+      --accent-2: #ff6b4a;
+      --ok: #2dd4bf;
       --border: rgba(255, 255, 255, 0.08);
-      --text: #F8FAFC;
-      --muted: #94A3B8;
-      --accent: #10B981;
-      --accent-dark: #059669;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --radius: 18px;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 55%), var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 16px 96px;
-    }
-    .app { max-width: 480px; margin: 0 auto; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #0EA5E9);
-      display: grid; place-items: center; font-weight: 800; color: #041016;
-    }
-    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.1; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .lang-switch { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
-    .lang-btn { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 9px; border-radius: 9px; cursor: pointer; }
-    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .pill { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(16,185,129,0.35); }
-    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.02em; }
-    h2 { margin: 0 0 10px; font-size: 18px; }
-    p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; font-size: 14px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .option { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; }
-    .option.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .option strong { display: block; font-size: 14px; margin-bottom: 4px; }
-    .option span { font-size: 12px; color: var(--muted); }
-    .btn { width: 100%; border: 0; border-radius: 14px; padding: 13px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--accent); color: #04120D; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .progress-wrap { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .progress-bar { height: 100%; background: var(--accent); transition: width 0.25s ease; }
-    .ex-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 10px; }
-    .ex-item.done { border-color: rgba(16,185,129,0.45); opacity: 0.85; }
-    .check-btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; background: var(--accent-soft); color: var(--accent); }
-    .paywall { background: linear-gradient(160deg, rgba(16,185,129,0.16), var(--surface)); border: 1px solid rgba(16,185,129,0.35); }
-    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
-    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0F172A; color: var(--text); border: 1px solid rgba(16,185,129,0.5); padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99; display: none; }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 84px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .badge { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button { cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 600; color: var(--text); background: var(--card-2); }
+    button.active { background: var(--accent); color: #fff; }
+    button.coral { background: var(--accent-2); color: #fff; }
+    input { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
+    .task { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card-2); margin-bottom: 8px; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: rgba(11, 15, 23, 0.94); border-top: 1px solid var(--border); }
+    .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-dot">CP</div>
-        <div>
-          <div class="brand-title">CoachPulse AI</div>
-          <div class="brand-sub" id="sub-status">Workout Coach</div>
-        </div>
-      </div>
-      <div class="lang-switch">
-        <button class="lang-btn active" data-lang="ru" onclick="setLang('ru')">RU</button>
-        <button class="lang-btn" data-lang="uk" onclick="setLang('uk')">UK</button>
-        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
-      </div>
-    </div>
-
-    <!-- STEP 0: LANGUAGE -->
-    <section id="screen-lang" class="card">
-      <div class="pill-row">
-        <span class="pill accent">AI Workout</span>
-        <span class="pill">Telegram Stars</span>
-      </div>
-      <h1 id="t-lang-title">Выберите язык</h1>
-      <p id="t-lang-sub">Короткая диагностика цели, инвентаря и уровня перед первой тренировкой.</p>
-      <div class="grid-2" style="margin-bottom:14px;">
-        <button class="option selected" data-pick-lang="ru" onclick="pickLang('ru')"><strong>Русский</strong><span>RU</span></button>
-        <button class="option" data-pick-lang="uk" onclick="pickLang('uk')"><strong>Українська</strong><span>UK</span></button>
-        <button class="option" data-pick-lang="en" onclick="pickLang('en')"><strong>English</strong><span>EN</span></button>
-        <button class="option" data-pick-lang="auto" onclick="pickLang('auto')"><strong>Auto</strong><span>Locale</span></button>
-      </div>
-      <button class="btn btn-primary" id="btn-to-quiz" onclick="goStep(1)">Продолжить</button>
-    </section>
-
-    <!-- STEP 1..2: WORKOUT DIAGNOSTIC -->
-    <section id="screen-quiz" class="card hidden">
-      <div class="progress-wrap"><div class="progress-bar" id="quiz-progress" style="width:50%;"></div></div>
-      <h2 id="quiz-title">Шаг 1/2: Цель тренировок</h2>
-      <p id="quiz-desc">Соберём сплит под задачу.</p>
-      <div id="quiz-options" class="grid-2" style="margin-bottom:14px;"></div>
-      <div class="grid-2">
-        <button class="btn btn-ghost" onclick="goStep(state.step - 1)">Назад</button>
-        <button class="btn btn-primary" onclick="goStep(state.step + 1)">Далее</button>
-      </div>
-    </section>
-
-    <!-- MAIN WORKOUT DASHBOARD -->
-    <section id="screen-main" class="hidden">
-      <div class="card">
-        <div class="pill-row">
-          <span class="pill accent" id="badge-streak">🔥 1 дн.</span>
-          <span class="pill" id="badge-goal">Масса</span>
-          <span class="pill" id="badge-place">Зал</span>
-        </div>
-        <h2 id="workout-heading">Тренировка дня</h2>
-        <p id="workout-sub">Отмечайте подходы и запускайте таймер отдыха между сетами.</p>
-        <div class="timer-box">
-          <div>
-            <div style="font-size:12px;color:var(--muted);">Отдых между подходами</div>
-            <div id="timer-val" style="font-size:20px;font-weight:800;">01:30</div>
-          </div>
-          <button class="check-btn" onclick="toggleTimer()" id="timer-btn">Старт</button>
-        </div>
-      </div>
-
-      <div id="exercises-list" class="card"></div>
-
-      <div class="card paywall">
-        <h2 id="pay-title">Тарифы и заморозка (Stars)</h2>
-        <p id="pay-desc">1 день бесплатно для теста. Дальше — доступ к программам или защита стрика.</p>
-        <div class="price-grid">
-          <button class="btn btn-ghost" onclick="requestInvoice('freeze_25')">❄️ Стрик · 25 ⭐</button>
-          <button class="btn btn-ghost" onclick="requestInvoice('week_50')">⚡ 1 нед · 50 ⭐</button>
-          <button class="btn btn-primary" onclick="requestInvoice('month_200')">🔥 1 мес · 200 ⭐</button>
-          <button class="btn btn-ghost" onclick="requestInvoice('quarter_510')">📦 3 мес · 510 ⭐</button>
-          <button class="btn btn-ghost" onclick="requestInvoice('half_960')">🚀 6 мес · 960 ⭐</button>
-          <button class="btn btn-primary" onclick="requestInvoice('year_1800')">👑 1 год · 1 800 ⭐</button>
-        </div>
-      </div>
-    </section>
+  <div class="top">
+    <div class="badge" id="streakBadge">🔥 0 дн. · 0/4</div>
+    <div class="badge" id="freezeBadge">❄️ Заморозок: 1</div>
+    <div class="badge" id="planBadge">FREE</div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Онбординг -->
+  <section id="onboarding" class="card hidden">
+    <h3>Настройка профиля</h3>
+    <div id="stepBox"></div>
+    <input id="customInput" class="hidden" placeholder="Напиши свой вариант..." />
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="coral" id="nextStepBtn" style="flex:1;">Далее</button>
+    </div>
+  </section>
+
+  <!-- Главный экран -->
+  <main id="tab-home">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="profileSummary">Режим</strong>
+        <button id="resetBtn">Сбросить</button>
+      </div>
+      <div class="pills" id="quickModes">
+        <button data-goal="Набор массы">Набор массы</button>
+        <button data-goal="Похудение">Похудение</button>
+        <button data-loc="Зал">Тренажёрный зал</button>
+        <button data-loc="Дом">Дом</button>
+      </div>
+      <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+      <div class="muted" id="progressText">Выполнено 0 из 4 заданий для зачёта дня</div>
+    </div>
+
+    <div class="card" id="tasksList"></div>
+
+    <div class="card" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="freezeBtn">Использовать заморозку</button>
+      <button class="coral" id="syncBotBtn">Отправить статус в бота</button>
+    </div>
+  </main>
+
+  <section id="tab-programs" class="card hidden">
+    <h3>Программы</h3>
+    <p class="muted">Подбираются под цель, локацию, уровень и ритм из профиля (включая кастомные варианты).</p>
+    <div id="programPreview"></div>
+  </section>
+
+  <section id="tab-progress" class="card hidden">
+    <h3>Прогресс</h3>
+    <p id="statsText"></p>
+  </section>
+
+  <section id="tab-tariff" class="card hidden">
+    <h3>Тариф PRO</h3>
+    <p class="muted">Оплата через Telegram Stars (XTR) подключается на сервере бота; здесь — локальная проверка статуса.</p>
+    <button class="coral" id="buyProBtn">Активировать PRO (демо)</button>
+  </section>
+
+  <nav class="nav">
+    <button data-tab="home" class="active">Главная</button>
+    <button data-tab="programs">Программы</button>
+    <button data-tab="progress">Прогресс</button>
+    <button data-tab="tariff">Тариф</button>
+  </nav>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    tg?.ready();
 
-    const COPY = {
-      ru: { langTitle: "Выберите язык", langSub: "Короткая диагностика цели, инвентаря и уровня перед первой тренировкой.", toQuiz: "Продолжить", q1Title: "Шаг 1/2: Цель тренировок", q1Desc: "Соберём сплит под задачу.", q2Title: "Шаг 2/2: Где тренируетесь", q2Desc: "Подберём упражнения под площадку.", doneBtn: "Сделано", sentToast: "Счёт отправлен в бот — оплатите в Stars." },
-      uk: { langTitle: "Оберіть мову", langSub: "Коротка діагностика мети, інвентарю та рівня перед першим тренуванням.", toQuiz: "Продовжити", q1Title: "Крок 1/2: Мета тренувань", q1Desc: "Зберемо спліт під задачу.", q2Title: "Крок 2/2: Де тренуєтеся", q2Desc: "Підберемо вправи під формат.", doneBtn: "Готово", sentToast: "Рахунок надіслано в бот — оплатіть у Stars." },
-      en: { langTitle: "Choose language", langSub: "Quick goal and setup check before your first workout.", toQuiz: "Continue", q1Title: "Step 1/2: Training goal", q1Desc: "We will tune your split.", q2Title: "Step 2/2: Training setup", q2Desc: "Match exercises to your space.", doneBtn: "Done", sentToast: "Invoice sent in bot — pay with Stars." }
-    };
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const defaultState = () => ({
+      doneOnboarding: false,
+      goal: 'Набор массы',
+      location: 'Зал',
+      level: 'Средний',
+      rhythm: '3 раза в неделю',
+      streak: 0,
+      lastStreakDate: null,
+      tasksDate: todayKey(),
+      tasksDone: [false, false, false, false],
+      freezeLeft: 1,
+      isPro: false
+    });
 
-    const GOALS = [
-      { id: "gain", title: "Набор массы", sub: "База + прогрессия" },
-      { id: "cut", title: "Рельеф / сушка", sub: "Объём + темп" },
-      { id: "strength", title: "Сила", sub: "Тяжёлые подходы" },
-      { id: "mobility", title: "Спина и тонус", sub: "Без перегруза" }
+    let state = Object.assign(defaultState(), JSON.parse(localStorage.getItem('coach_state') || '{}'));
+    if (state.tasksDate !== todayKey()) {
+      state.tasksDate = todayKey();
+      state.tasksDone = [false, false, false, false];
+    }
+
+    const save = () => { localStorage.setItem('coach_state', JSON.stringify(state)); render(); };
+
+    const steps = [
+      { key: 'goal', title: '1. Цель тренировок', options: ['Набор массы', 'Похудение', 'Рельеф', 'Выносливость'] },
+      { key: 'location', title: '2. Где тренируетесь', options: ['Зал', 'Дом', 'Улица'] },
+      { key: 'level', title: '3. Уровень', options: ['Новичок', 'Средний', 'Продвинутый'] },
+      { key: 'rhythm', title: '4. Ритм', options: ['2/нед', '3/нед', '5/нед', '20 мин/день'] }
     ];
+    let stepIdx = 0, useCustom = false;
 
-    const PLACES = [
-      { id: "gym", title: "Тренажёрный зал", sub: "Штанги, гантели, блоки" },
-      { id: "home", title: "Дома", sub: "Собственный вес / резинки" }
-    ];
+    function renderOnboarding() {
+      const box = document.getElementById('onboarding');
+      if (state.doneOnboarding) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      const s = steps[stepIdx];
+      const input = document.getElementById('customInput');
+      input.classList.toggle('hidden', !useCustom);
+      document.getElementById('stepBox').innerHTML = `
+        <div class="muted">${s.title}</div>
+        <div class="pills">${s.options.map(o => `<button class="${!useCustom && state[s.key]===o?'active':''}" onclick="pickOpt('${s.key}','${o}')">${o}</button>`)
+          .join('')}<button class="${useCustom?'active':''}" onclick="enableCustom()">Свой вариант</button></div>`;
+    }
 
-    const SPLITS = {
-      gym: [
-        ["Жим лёжа или в тренажёре", "4×8–10 · отдых 2 мин"],
-        ["Тяга верхнего блока / штанги", "4×8–12 · отдых 90 сек"],
-        ["Жим гантелей сидя", "3×10–12 · отдых 90 сек"],
-        ["Румынская тяга / сгибания ног", "3×10–12 · отдых 90 сек"]
-      ],
-      home: [
-        ["Отжимания с паузой внизу", "4×max · отдых 90 сек"],
-        ["Приседания / болгарские выпады", "4×12/нога · отдых 90 сек"],
-        ["Планка с касанием плеч", "3×40 сек · отдых 60 сек"],
-        ["Ягодичный мостик на одной ноге", "3×15/нога · отдых 60 сек"]
-      ]
+    window.pickOpt = (k, v) => { useCustom = false; state[k] = v; renderOnboarding(); };
+    window.enableCustom = () => { useCustom = true; renderOnboarding(); };
+
+    document.getElementById('nextStepBtn').onclick = () => {
+      const s = steps[stepIdx];
+      if (useCustom) {
+        const val = document.getElementById('customInput').value.trim();
+        if (val) state[s.key] = val;
+      }
+      document.getElementById('customInput').value = '';
+      useCustom = false;
+      if (stepIdx < steps.length - 1) { stepIdx++; renderOnboarding(); }
+      else { state.doneOnboarding = true; stepIdx = 0; save(); }
     };
 
-    const state = {
-      lang: localStorage.getItem("cp_w_lang") || "ru",
-      step: 0,
-      goal: localStorage.getItem("cp_w_goal") || "gain",
-      place: localStorage.getItem("cp_w_place") || "gym",
-      streak: Number(localStorage.getItem("cp_w_streak") || 1),
-      done: {}
+    function render() {
+      const count = state.tasksDone.filter(Boolean).length;
+      document.getElementById('streakBadge').textContent = `🔥 ${state.streak} дн. · ${count}/4`;
+      document.getElementById('freezeBadge').textContent = `❄️ Заморозок: ${state.freezeLeft}`;
+      document.getElementById('planBadge').textContent = state.isPro ? 'PRO' : 'FREE';
+      document.getElementById('profileSummary').textContent = `${state.goal} · ${state.location} · ${state.level} (${state.rhythm})`;
+      document.getElementById('progressBar').style.width = `${(count / 4) * 100}%`;
+      document.getElementById('progressText').textContent = `Выполнено ${count} из 4 заданий для зачёта дня`;
+
+      document.querySelectorAll('#quickModes button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.goal === state.goal || btn.dataset.loc === state.location);
+      });
+
+      const exercises = ['Задание 1: Разминка и база', 'Задание 2: Основное упражнение', 'Задание 3: Подсобка', 'Задание 4: Заминка / пресс'];
+      document.getElementById('tasksList').innerHTML = exercises.map((name, i) => `
+        <div class="task">
+          <span>${name}</span>
+          <button class="${state.tasksDone[i]?'active':''}" onclick="toggleTask(${i})">${state.tasksDone[i]?'Готово ✓':'Сделать'}</button>
+        </div>`).join('');
+
+      document.getElementById('programPreview').textContent = `План для «${state.goal}», локация «${state.location}», уровень «${state.level}», ритм «${state.rhythm}».`;
+      document.getElementById('statsText').textContent = `Стрик: ${state.streak} дн. | Последний зачёт: ${state.lastStreakDate || 'ещё не было'} | Заморозок: ${state.freezeLeft}`;
+      renderOnboarding();
+      localStorage.setItem('coach_state', JSON.stringify(state));
+    }
+
+    window.toggleTask = (i) => {
+      state.tasksDone[i] = !state.tasksDone[i];
+      const count = state.tasksDone.filter(Boolean).length;
+      const today = todayKey();
+      if (count === 4 && state.lastStreakDate !== today) {
+        state.streak += 1;
+        state.lastStreakDate = today;
+      }
+      save();
     };
 
-    let restSec = 90, timerId = null;
+    document.querySelectorAll('#quickModes button').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.goal) state.goal = btn.dataset.goal;
+        if (btn.dataset.loc) state.location = btn.dataset.loc;
+        save();
+      };
+    });
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
-    }
-
-    function pickLang(lang) {
-      if (lang === "auto") {
-        const code = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "ru").slice(0, 2).toLowerCase();
-        lang = ["ru", "uk", "en"].includes(code) ? code : "ru";
+    document.getElementById('freezeBtn').onclick = () => {
+      if (state.freezeLeft > 0) { state.freezeLeft -= 1; state.lastStreakDate = todayKey(); save(); }
+    };
+    document.getElementById('buyProBtn').onclick = () => { state.isPro = true; state.freezeLeft += 2; save(); };
+    document.getElementById('resetBtn').onclick = () => {
+      if (confirm('Сбросить профиль и пройти настройку заново?')) {
+        state.doneOnboarding = false; stepIdx = 0; save();
       }
-      state.lang = lang;
-      localStorage.setItem("cp_w_lang", lang);
-      document.querySelectorAll("[data-pick-lang]").forEach(b => b.classList.toggle("selected", b.dataset.pickLang === lang));
-      applyCopy();
-    }
+    };
+    document.getElementById('syncBotBtn').onclick = () => {
+      tg?.sendData(JSON.stringify({ goal: state.goal, location: state.location, streak: state.streak, isPro: state.isPro }));
+    };
 
-    function setLang(lang) {
-      pickLang(lang);
-      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
-    }
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['home','programs','progress','tariff'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      };
+    });
 
-    function applyCopy() {
-      const t = COPY[state.lang] || COPY.ru;
-      document.getElementById("t-lang-title").textContent = t.langTitle;
-      document.getElementById("t-lang-sub").textContent = t.langSub;
-      document.getElementById("btn-to-quiz").textContent = t.toQuiz;
-    }
-
-    function goStep(step) {
-      state.step = step;
-      document.getElementById("screen-lang").classList.toggle("hidden", step !== 0);
-      document.getElementById("screen-quiz").classList.toggle("hidden", step !== 1 && step !== 2);
-      document.getElementById("screen-main").classList.toggle("hidden", step < 3);
-      if (step === 1 || step === 2) renderQuiz();
-      if (step >= 3) renderMain();
-    }
-
-    function renderQuiz() {
-      const t = COPY[state.lang] || COPY.ru;
-      const s1 = state.step === 1;
-      document.getElementById("quiz-progress").style.width = s1 ? "50%" : "100%";
-      document.getElementById("quiz-title").textContent = s1 ? t.q1Title : t.q2Title;
-      document.getElementById("quiz-desc").textContent = s1 ? t.q1Desc : t.q2Desc;
-      const list = s1 ? GOALS : PLACES;
-      const cur = s1 ? state.goal : state.place;
-      document.getElementById("quiz-options").innerHTML = list.map(i => `
-        <button class="option ${i.id === cur ? "selected" : ""}" onclick="selectQuiz('${i.id}')">
-          <strong>${i.title}</strong><span>${i.sub}</span>
-        </button>
-      `).join("");
-    }
-
-    function selectQuiz(id) {
-      if (state.step === 1) { state.goal = id; localStorage.setItem("cp_w_goal", id); }
-      else { state.place = id; localStorage.setItem("cp_w_place", id); }
-      renderQuiz();
-    }
-
-    function toggleEx(i) {
-      state.done[i] = !state.done[i];
-      if (state.done[i]) { state.streak += 1; localStorage.setItem("cp_w_streak", String(state.streak)); }
-      renderMain();
-    }
-
-    function renderMain() {
-      const t = COPY[state.lang] || COPY.ru;
-      const g = GOALS.find(x => x.id === state.goal) || GOALS[0];
-      const p = PLACES.find(x => x.id === state.place) || PLACES[0];
-      document.getElementById("badge-streak").textContent = `🔥 ${state.streak} дн.`;
-      document.getElementById("badge-goal").textContent = g.title;
-      document.getElementById("badge-place").textContent = p.title;
-      const list = SPLITS[state.place] || SPLITS.gym;
-      document.getElementById("exercises-list").innerHTML = list.map(([name, meta], i) => `
-        <div class="ex-item ${state.done[i] ? "done" : ""}">
-          <div><b>${name}</b><div style="font-size:12px;color:var(--muted)">${meta}</div></div>
-          <button class="check-btn" onclick="toggleEx(${i})">${state.done[i] ? "✓" : t.doneBtn}</button>
-        </div>
-      `).join("");
-    }
-
-    function toggleTimer() {
-      const btn = document.getElementById("timer-btn");
-      if (timerId) {
-        clearInterval(timerId); timerId = null; restSec = 90;
-        document.getElementById("timer-val").textContent = "01:30";
-        btn.textContent = "Старт";
-        return;
-      }
-      btn.textContent = "Сброс";
-      timerId = setInterval(() => {
-        restSec -= 1;
-        if (restSec <= 0) { clearInterval(timerId); timerId = null; restSec = 90; btn.textContent = "Старт"; showToast("Отдых окончен — следующий подход!"); }
-        const m = String(Math.floor(restSec / 60)).padStart(2, "0");
-        const s = String(restSec % 60).padStart(2, "0");
-        document.getElementById("timer-val").textContent = `${m}:${s}`;
-      }, 1000);
-    }
-
-    function requestInvoice(planId) {
-      const t = COPY[state.lang] || COPY.ru;
-      if (!tg?.sendData) { showToast("Откройте Mini App внутри Telegram."); return; }
-      tg.sendData(JSON.stringify({ plan_id: planId }));
-      showToast(t.sentToast);
-      tg.close();
-    }
-
-    applyCopy();
+    render();
   </script>
 </body>
 </html>
