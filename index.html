@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fitness Coach Mini App</title>
+  <title>CoachPulse AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -18,7 +18,7 @@
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 88px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 92px; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .badge { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
     .badge.star { border-color: rgba(251, 191, 36, 0.45); color: var(--star); }
@@ -31,24 +31,20 @@
     input { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
     .bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
-    .task { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card-2); margin-bottom: 8px; }
+    .task { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 14px; background: var(--card-2); margin-bottom: 10px; }
+    .task-meta { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
     .tariff-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card-2); margin-bottom: 10px; border: 1px solid var(--border); }
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: rgba(11, 15, 23, 0.94); border-top: 1px solid var(--border); }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; background: rgba(11, 15, 23, 0.96); border-top: 1px solid var(--border); }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none; }
     .notice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); font-size: 13px; color: #fde68a; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="badge" id="streakBadge">🔥 0 дн. · 0/4</div>
-    <div class="badge" id="freezeBadge">❄️ Заморозок: 1</div>
-    <div class="badge star" id="planBadge">FREE · ⭐</div>
-  </div>
-
-  <!-- Онбординг -->
-  <section id="onboarding" class="card hidden">
-    <h3>Настройка профиля</h3>
+  <!-- Экран настройки профиля (до завершения скрывает всё остальное) -->
+  <section id="onboarding" class="card">
+    <h3 style="margin-top:0;">Настройка профиля</h3>
+    <p class="muted">Заполни шаги — после этого откроются Главная, Программы, Прогресс и Тариф.</p>
     <div id="stepBox"></div>
     <input id="customInput" class="hidden" placeholder="Напиши свой вариант..." />
     <div style="display:flex; gap:8px; margin-top:12px;">
@@ -56,71 +52,78 @@
     </div>
   </section>
 
-  <!-- Главный экран -->
-  <main id="tab-home">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="profileSummary">Режим</strong>
-        <button id="resetBtn">Сбросить</button>
-      </div>
-      <div class="pills" id="quickModes">
-        <button data-goal="Набор массы">Набор массы</button>
-        <button data-goal="Похудение">Похудение</button>
-        <button data-loc="Зал">Тренажёрный зал</button>
-        <button data-loc="Дом">Дом</button>
-      </div>
-      <div class="bar"><i id="progressBar" style="width:0%"></i></div>
-      <div class="muted" id="progressText">Выполнено 0 из 4 заданий для зачёта дня</div>
+  <!-- Основное приложение (показывается только после онбординга) -->
+  <div id="appShell" class="hidden">
+    <div class="top">
+      <div class="badge" id="streakBadge">🔥 0 дн. · 0/4</div>
+      <div class="badge" id="freezeBadge">❄️ Заморозок: 1</div>
+      <div class="badge star" id="planBadge">FREE · ⭐</div>
     </div>
 
-    <div class="card" id="tasksList"></div>
-
-    <div class="card" style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="freezeBtn">Использовать заморозку</button>
-      <button class="coral" id="syncBotBtn">Отправить статус в бота</button>
-    </div>
-  </main>
-
-  <section id="tab-programs" class="card hidden">
-    <h3>Программы</h3>
-    <p class="muted">Подбираются под цель, локацию, уровень и ритм из профиля (включая кастомные варианты).</p>
-    <div id="programPreview"></div>
-  </section>
-
-  <section id="tab-progress" class="card hidden">
-    <h3>Прогресс</h3>
-    <p id="statsText"></p>
-  </section>
-
-  <section id="tab-tariff" class="card hidden">
-    <h3>Оплата звёздами Telegram (XTR)</h3>
-    <p class="muted">Выбери тариф. При нажатии бот получает запрос на счёт в звёздах — если передан <code>invoice_url</code>, откроется нативное окно оплаты Telegram.</p>
-
-    <div class="tariff-row">
-      <div>
-        <strong>PRO на 30 дней</strong>
-        <div class="muted">+2 заморозки, все режимы, автосинхронизация</div>
+    <main id="tab-home">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong id="profileSummary">Режим</strong>
+          <button id="reopenOnboardingBtn">Изменить цель / профиль</button>
+        </div>
+        <div class="pills" id="quickModes">
+          <button data-goal="Набор массы">Набор массы</button>
+          <button data-goal="Похудение">Похудение</button>
+          <button data-loc="Зал">Тренажёрный зал</button>
+          <button data-loc="Дом">Дом</button>
+        </div>
+        <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+        <div class="muted" id="progressText">Выполнено 0 из 4 заданий для зачёта дня</div>
       </div>
-      <button class="star-btn" onclick="startStarsPay('pro_30', 100)">⭐ 100</button>
-    </div>
 
-    <div class="tariff-row">
-      <div>
-        <strong>Пак заморозок (+3)</strong>
-        <div class="muted">Спасение стрика при пропусках</div>
+      <div class="card" id="tasksList"></div>
+
+      <div class="card" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="freezeBtn">Использовать заморозку</button>
+        <button class="coral" id="syncBotBtn">Отправить статус в бота</button>
       </div>
-      <button class="star-btn" onclick="startStarsPay('freeze_3', 50)">⭐ 50</button>
-    </div>
+    </main>
 
-    <div class="notice" id="payStatus">Статус: оплата звёздами ещё не запускалась.</div>
-  </section>
+    <section id="tab-programs" class="card hidden">
+      <h3 style="margin-top:0;">Программы</h3>
+      <p class="muted" id="programPreview"></p>
+    </section>
 
-  <nav class="nav">
-    <button data-tab="home" class="active">Главная</button>
-    <button data-tab="programs">Программы</button>
-    <button data-tab="progress">Прогресс</button>
-    <button data-tab="tariff">Тариф</button>
-  </nav>
+    <section id="tab-progress" class="card hidden">
+      <h3 style="margin-top:0;">Прогресс</h3>
+      <p id="statsText"></p>
+    </section>
+
+    <section id="tab-tariff" class="card hidden">
+      <h3 style="margin-top:0;">Оплата звёздами Telegram (XTR)</h3>
+      <p class="muted">Выбери тариф. Если бот передал <code>invoice_url</code>, откроется окно оплаты звёздами; иначе в чат бота уйдёт запрос на счёт.</p>
+
+      <div class="tariff-row">
+        <div>
+          <strong>PRO на 30 дней</strong>
+          <div class="muted">+2 заморозки, все режимы, расширенные планы</div>
+        </div>
+        <button class="star-btn" onclick="startStarsPay('pro_30', 100)">⭐ 100</button>
+      </div>
+
+      <div class="tariff-row">
+        <div>
+          <strong>Пак заморозок (+3)</strong>
+          <div class="muted">Спасение стрика при пропусках</div>
+        </div>
+        <button class="star-btn" onclick="startStarsPay('freeze_3', 50)">⭐ 50</button>
+      </div>
+
+      <div class="notice" id="payStatus">Статус: оплата звёздами ещё не запускалась.</div>
+    </section>
+
+    <nav class="nav">
+      <button data-tab="home" class="active">Главная</button>
+      <button data-tab="programs">Программы</button>
+      <button data-tab="progress">Прогресс</button>
+      <button data-tab="tariff">Тариф</button>
+    </nav>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -157,10 +160,42 @@
     ];
     let stepIdx = 0, useCustom = false;
 
+    function buildTasks() {
+      const isGym = state.location.toLowerCase().includes('зал');
+      const isMass = state.goal.toLowerCase().includes('масс');
+      const isLoss = state.goal.toLowerCase().includes('похуд');
+
+      return [
+        {
+          title: 'Задание 1: Суставная разминка и мобилизация',
+          meta: '1 подход · 5 мин · шея, плечи, грудной отдел, таз, голеностоп; 30 сек лёгкого кардио'
+        },
+        {
+          title: isGym ? 'Задание 2: Жим лёжа / жим в тренажёре' : 'Задание 2: Отжимания от пола / с паузой внизу',
+          meta: isMass ? '4 подхода × 8–10 повторений · отдых 2 мин' : '3 подхода × 12–15 повторений · отдых 75 сек'
+        },
+        {
+          title: isGym ? 'Задание 3: Тяга верхнего блока / горизонтального блока' : 'Задание 3: Тяга в наклоне с рюкзаком / австралийские подтягивания',
+          meta: isLoss ? '4 подхода × 15 повторений · ровный темп, отдых 60 сек' : '3–4 подхода × 10–12 повторений · отдых 90 сек'
+        },
+        {
+          title: 'Задание 4: Скручивания + планка',
+          meta: '3 подхода: 15–20 скручиваний + 45 сек планки · отдых 45 сек'
+        }
+      ];
+    }
+
     function renderOnboarding() {
       const box = document.getElementById('onboarding');
-      if (state.doneOnboarding) return box.classList.add('hidden');
+      const shell = document.getElementById('appShell');
+      if (state.doneOnboarding) {
+        box.classList.add('hidden');
+        shell.classList.remove('hidden');
+        return;
+      }
       box.classList.remove('hidden');
+      shell.classList.add('hidden');
+
       const s = steps[stepIdx];
       const input = document.getElementById('customInput');
       input.classList.toggle('hidden', !useCustom);
@@ -186,6 +221,9 @@
     };
 
     function render() {
+      renderOnboarding();
+      if (!state.doneOnboarding) return;
+
       const count = state.tasksDone.filter(Boolean).length;
       document.getElementById('streakBadge').textContent = `🔥 ${state.streak} дн. · ${count}/4`;
       document.getElementById('freezeBadge').textContent = `❄️ Заморозок: ${state.freezeLeft}`;
@@ -198,16 +236,20 @@
         btn.classList.toggle('active', btn.dataset.goal === state.goal || btn.dataset.loc === state.location);
       });
 
-      const exercises = ['Задание 1: Разминка и база', 'Задание 2: Основное упражнение', 'Задание 3: Подсобка', 'Задание 4: Заминка / пресс'];
-      document.getElementById('tasksList').innerHTML = exercises.map((name, i) => `
+      const tasks = buildTasks();
+      document.getElementById('tasksList').innerHTML = tasks.map((t, i) => `
         <div class="task">
-          <span>${name}</span>
+          <div>
+            <div><strong>${t.title}</strong></div>
+            <div class="task-meta">${t.meta}</div>
+          </div>
           <button class="${state.tasksDone[i]?'active':''}" onclick="toggleTask(${i})">${state.tasksDone[i]?'Готово ✓':'Сделать'}</button>
         </div>`).join('');
 
-      document.getElementById('programPreview').textContent = `План для «${state.goal}», локация «${state.location}», уровень «${state.level}», ритм «${state.rhythm}».`;
-      document.getElementById('statsText').textContent = `Стрик: ${state.streak} дн. | Последний зачёт: ${state.lastStreakDate || 'ещё не было'} | Заморозок: ${state.freezeLeft}`;
-      renderOnboarding();
+      document.getElementById('programPreview').textContent =
+        `План для «${state.goal}», локация «${state.location}», уровень «${state.level}», ритм «${state.rhythm}». Все 4 задания на главной уже подобраны под эти параметры.`;
+      document.getElementById('statsText').textContent =
+        `Стрик: ${state.streak} дн. | Последний зачёт: ${state.lastStreakDate || 'ещё не было'} | Заморозок: ${state.freezeLeft}`;
     }
 
     window.toggleTask = (i) => {
@@ -223,9 +265,6 @@
 
     window.startStarsPay = (sku, stars) => {
       const statusEl = document.getElementById('payStatus');
-      const payload = JSON.stringify({ action: 'buy_stars', sku, stars, currency: 'XTR' });
-
-      // Если бот открыл Mini App с ?invoice_url=... — запускаем нативное окно оплаты звёздами
       const params = new URLSearchParams(window.location.search);
       const invoiceUrl = params.get('invoice_url');
       if (invoiceUrl && tg?.openInvoice) {
@@ -243,12 +282,11 @@
         return;
       }
 
-      // Иначе отправляем запрос в бота (он должен ответить счётом sendInvoice с currency="XTR")
       if (tg?.sendData) {
-        tg.sendData(payload);
-        statusEl.textContent = `Запрос на ⭐ ${stars} отправлен боту. Проверь чат с ботом — там должен прийти счёт.`;
+        tg.sendData(JSON.stringify({ action: 'buy_stars', sku, stars, currency: 'XTR' }));
+        statusEl.textContent = `Запрос на ⭐ ${stars} отправлен боту (если приложение открыто через обычную кнопку клавиатуры).`;
       } else {
-        statusEl.textContent = `Открой приложение внутри Telegram, чтобы бот выставил счёт на ⭐ ${stars}.`;
+        statusEl.textContent = `Открой приложение в Telegram или подключи бэкенд с invoice_url для ⭐ ${stars}.`;
       }
     };
 
@@ -263,11 +301,16 @@
     document.getElementById('freezeBtn').onclick = () => {
       if (state.freezeLeft > 0) { state.freezeLeft -= 1; state.lastStreakDate = todayKey(); save(); }
     };
-    document.getElementById('resetBtn').onclick = () => {
-      if (confirm('Сбросить профиль и пройти настройку заново?')) {
-        state.doneOnboarding = false; stepIdx = 0; save();
+
+    document.getElementById('reopenOnboardingBtn').onclick = () => {
+      if (confirm('Перепройти настройку профиля и поменять цели?')) {
+        state.doneOnboarding = false;
+        stepIdx = 0;
+        useCustom = false;
+        save();
       }
     };
+
     document.getElementById('syncBotBtn').onclick = () => {
       tg?.sendData(JSON.stringify({ action: 'sync', goal: state.goal, location: state.location, streak: state.streak, isPro: state.isPro }));
     };
